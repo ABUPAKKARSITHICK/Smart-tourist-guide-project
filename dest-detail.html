@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destination Details - ShieldRoute</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .detail-hero {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+        .detail-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        .detail-title {
+            font-size: 2.5rem;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+        .detail-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .detail-info-row {
+            display: flex;
+            gap: 20px;
+            color: #aaa;
+            font-size: 1rem;
+            align-items: center;
+        }
+        .status-pill {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .status-safe { background: rgba(46, 213, 115, 0.2); color: var(--success); border: 1px solid var(--success); }
+        .status-caution { background: rgba(255, 165, 2, 0.2); color: #ffa502; border: 1px solid #ffa502; }
+        .status-danger { background: rgba(255, 71, 87, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+
+        .detail-description {
+            line-height: 1.8;
+            color: #ccc;
+            font-size: 1.1rem;
+            margin: 30px 0;
+            background: rgba(255,255,255,0.03);
+            padding: 20px;
+            border-radius: 8px;
+            border-top: 1px solid var(--glass-border);
+        }
+        .detail-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-top: 40px;
+        }
+        .back-link {
+            color: #aaa;
+            text-decoration: none;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .back-link:hover {
+            color: var(--gold);
+        }
+        .category-badge-large {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            background: rgba(201, 168, 76, 0.15);
+            color: var(--gold);
+            border-left: 3px solid var(--gold);
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-shield-halved gold-text"></i>
+                <h2>ShieldRoute</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Home</a>
+                <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-user-shield"></i> Tourist Dashboard</a>
+                <a href="hotels.html" class="nav-link"><i class="fa-solid fa-hotel"></i> Hotels</a>
+                <a href="food.html" class="nav-link"><i class="fa-solid fa-utensils"></i> Food</a>
+                <a href="destinations.html" class="nav-link active"><i class="fa-solid fa-map-location-dot"></i> Destinations</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="menu-toggle" id="menu-toggle">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+                <div class="topbar-title">Smart Tourist Safety Monitoring</div>
+                <div class="user-profile">
+                    <span id="current-user-display">Not Registered</span>
+                    <i class="fa-solid fa-circle-user"></i>
+                </div>
+            </header>
+
+            <div class="page-container">
+                <div id="alert-container"></div>
+                <div class="detail-container" id="detail-content">
+                    <div class="loader">Loading destination details...</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const item = JSON.parse(localStorage.getItem('selectedItem'));
+            const container = document.getElementById('detail-content');
+
+            if (!item) {
+                container.innerHTML = '<p style="text-align:center;">No destination selected. <a href="destinations.html" style="color:var(--gold);">Go back</a></p>';
+                return;
+            }
+
+            // Safety status class and icon
+            let statusClass = 'status-safe';
+            let statusIcon = 'circle-check';
+            if (item.status === 'Caution') {
+                statusClass = 'status-caution';
+                statusIcon = 'triangle-exclamation';
+            } else if (item.status === 'Danger' || item.status === 'High Risk') {
+                statusClass = 'status-danger';
+                statusIcon = 'circle-xmark';
+            }
+
+            container.innerHTML = `
+                <img src="${item.image}" alt="${item.name}" class="detail-hero" onerror="this.src='https://images.unsplash.com/photo-1548013146-72479768bada?w=1200&q=80'">
+                
+                <div class="detail-header">
+                    <div class="detail-meta">
+                        <div class="category-badge-large">${item.category || 'Point of Interest'}</div>
+                        <h1 class="detail-title">${item.name}</h1>
+                        <div class="detail-info-row">
+                            <span><i class="fa-solid fa-clock"></i> <strong>Hours:</strong> ${item.visitHours || 'Always Open'}</span>
+                            <span><i class="fa-solid fa-users"></i> <strong>Crowd:</strong> ${item.crowd} Level</span>
+                        </div>
+                    </div>
+                    <div class="status-pill ${statusClass}">
+                        <i class="fa-solid fa-${statusIcon}"></i> ${item.status} Status
+                    </div>
+                </div>
+
+                <div class="detail-description">
+                    ${item.description || 'Explore one of the city\'s most iconic locations. This destination offers a unique blend of historical significance and modern attraction, making it a must-visit for every traveler.'}
+                </div>
+
+                <div class="detail-actions">
+                    <button class="btn btn-primary" style="padding: 15px 40px; font-size: 1.1rem;">
+                        <i class="fa-solid fa-map-pin"></i> Plan Visit
+                    </button>
+                    <a href="destinations.html" class="back-link">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Destinations
+                    </a>
+                </div>
+            `;
+        });
+    </script>
+</body>
+</html>

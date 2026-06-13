@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - ShieldRoute</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .profile-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding-bottom: 50px;
+        }
+
+        /* Profile Header Card */
+        .profile-header-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .avatar-wrapper:hover {
+            transform: scale(1.05);
+        }
+
+        .avatar-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: var(--gold);
+            color: var(--deep-navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 700;
+            border: 4px solid var(--charcoal);
+            box-shadow: 0 0 20px rgba(201, 168, 76, 0.3);
+            overflow: hidden;
+        }
+
+        .avatar-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-edit-overlay {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--gold);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--deep-navy);
+            font-size: 0.9rem;
+            border: 3px solid var(--charcoal);
+        }
+
+        .profile-id-badge {
+            background: rgba(201, 168, 76, 0.1);
+            color: var(--gold);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid var(--glass-border);
+            margin-top: 10px;
+        }
+
+        /* Grid Layout */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .form-section h3, .stats-section h3, .wishlist-section h3 {
+            color: var(--gold);
+            margin-bottom: 20px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Editable Form */
+        .profile-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            color: #aaa;
+            font-weight: 500;
+        }
+
+        /* Stats Panel */
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: var(--ivory-white);
+        }
+
+        /* Wishlist */
+        .wishlist-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .wishlist-item {
+            display: flex;
+            gap: 15px;
+            background: rgba(255,255,255,0.03);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .wishlist-thumb {
+            width: 80px;
+            height: 80px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .wishlist-info h4 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .wishlist-info p {
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+
+        /* Danger Zone */
+        .danger-zone {
+            margin-top: 40px;
+            border: 1px solid var(--danger);
+            background: rgba(255, 71, 87, 0.05);
+            padding: 24px;
+            border-radius: 12px;
+        }
+
+        .danger-zone h3 {
+            color: var(--danger);
+            margin-bottom: 15px;
+        }
+
+        .danger-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        @media (max-width: 800px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+            .profile-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-shield-halved gold-text"></i>
+                <h2>ShieldRoute</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Home</a>
+                <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-user-shield"></i> Tourist Dashboard</a>
+                <a href="hotels.html" class="nav-link"><i class="fa-solid fa-hotel"></i> Hotels</a>
+                <a href="food.html" class="nav-link"><i class="fa-solid fa-utensils"></i> Food</a>
+                <a href="destinations.html" class="nav-link"><i class="fa-solid fa-map-location-dot"></i> Destinations</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="menu-toggle" id="menu-toggle">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+                <div class="topbar-title">Personal Security Profile</div>
+                <div class="user-profile">
+                    <span id="current-user-display">Loading...</span>
+                    <i class="fa-solid fa-circle-user"></i>
+                </div>
+            </header>
+
+            <div class="page-container">
+                <div id="alert-container"></div>
+                
+                <div class="profile-container">
+                    <!-- Profile Header -->
+                    <div class="glass-card profile-header-card">
+                        <input type="file" id="file-input" accept="image/*">
+                        <div class="avatar-wrapper" id="avatar-trigger">
+                            <div class="avatar-circle" id="profile-avatar-container">
+                                <span id="user-initials">?</span>
+                            </div>
+                            <div class="avatar-edit-overlay">
+                                <i class="fa-solid fa-camera"></i>
+                            </div>
+                        </div>
+                        <h2 id="profile-display-name">User Name</h2>
+                        <p id="profile-display-email" style="color:#aaa;">email@example.com</p>
+                        <div class="profile-id-badge" id="profile-display-id">ID: #0000</div>
+                    </div>
+
+                    <div class="profile-grid">
+                        <!-- Left: Edit Form -->
+                        <div class="form-section">
+                            <div class="glass-card">
+                                <h3>Account Information</h3>
+                                <form id="profile-form" class="profile-form">
+                                    <div class="input-group full-width">
+                                        <label>Full Name</label>
+                                        <input type="text" id="form-name" required>
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Email Address</label>
+                                        <input type="email" id="form-email" required>
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Phone Number</label>
+                                        <input type="tel" id="form-phone" placeholder="+91 00000 00000">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Country</label>
+                                        <input type="text" id="form-country" placeholder="India">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Emergency Contact Name</label>
+                                        <input type="text" id="form-emergency-name" placeholder="Name">
+                                    </div>
+                                    <div class="input-group full-width">
+                                        <label>Emergency Contact Phone</label>
+                                        <input type="tel" id="form-emergency-phone" placeholder="+91 00000 00000">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary full-width" id="btn-save-profile">
+                                        <i class="fa-solid fa-floppy-disk"></i> Save Profile
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Right: Stats & Wishlist -->
+                        <div class="stats-section">
+                            <div class="glass-card" style="margin-bottom: 24px;">
+                                <h3>Safety Analytics</h3>
+                                <div class="stat-item">
+                                    <span class="stat-label">Safety Score</span>
+                                    <span class="stat-value safe-text" id="stat-score">100%</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Security Status</span>
+                                    <span class="status-badge" id="stat-status" style="font-size: 0.75rem; padding: 2px 8px;">Safe</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Locations Logged</span>
+                                    <span class="stat-value" id="stat-locations">12</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Member Since</span>
+                                    <span class="stat-value">April 2024</span>
+                                </div>
+                            </div>
+
+                            <div class="glass-card wishlist-section">
+                                <h3>My Wishlist</h3>
+                                <div class="wishlist-container" id="wishlist-container">
+                                    <p style="color:#666; font-size: 0.9rem; text-align: center;">Your saved items will appear here.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Danger Zone -->
+                    <div class="danger-zone">
+                        <h3>Danger Zone</h3>
+                        <div class="danger-actions">
+                            <button class="btn btn-secondary" id="btn-logout" style="border-color: var(--gold); color: var(--gold);">
+                                <i class="fa-solid fa-right-from-bracket"></i> Logout
+                            </button>
+                            <button class="btn btn-danger" id="btn-delete-account">
+                                <i class="fa-solid fa-trash-can"></i> Delete Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const userId = localStorage.getItem('currentUserId');
+            const userName = localStorage.getItem('currentUserName');
+            const userEmail = localStorage.getItem('currentUserEmail');
+            const userScore = localStorage.getItem('currentSafetyScore');
+            const userStatus = localStorage.getItem('currentStatus');
+
+            if (!userId) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Initialize Page Content
+            document.getElementById('profile-display-name').textContent = userName;
+            document.getElementById('profile-display-email').textContent = userEmail;
+            document.getElementById('profile-display-id').textContent = `ID: #${userId.padStart(4, '0')}`;
+            
+            document.getElementById('form-name').value = userName;
+            document.getElementById('form-email').value = userEmail;
+            
+            // Load saved profile data from localStorage if exists
+            const extraData = JSON.parse(localStorage.getItem(`user_meta_${userId}`)) || {};
+            document.getElementById('form-phone').value = extraData.phone || '';
+            document.getElementById('form-country').value = extraData.country || '';
+            document.getElementById('form-emergency-name').value = extraData.emergencyName || '';
+            document.getElementById('form-emergency-phone').value = extraData.emergencyPhone || '';
+
+            // Update Stats
+            document.getElementById('stat-score').textContent = `${userScore}%`;
+            const statusEl = document.getElementById('stat-status');
+            statusEl.textContent = userStatus;
+            statusEl.className = `status-badge status-${userStatus.toLowerCase()}`;
+
+            // Avatar Logic
+            const avatarContainer = document.getElementById('profile-avatar-container');
+            const initialsEl = document.getElementById('user-initials');
+            const fileInput = document.getElementById('file-input');
+            const avatarTrigger = document.getElementById('avatar-trigger');
+
+            function updateAvatar() {
+                const photo = localStorage.getItem('profilePhoto');
+                if (photo) {
+                    avatarContainer.innerHTML = `<img src="${photo}">`;
+                } else {
+                    const initials = userName.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                    initialsEl.textContent = initials;
+                }
+            }
+            updateAvatar();
+
+            avatarTrigger.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const base64 = event.target.result;
+                        localStorage.setItem('profilePhoto', base64);
+                        updateAvatar();
+                        showAlert('Profile photo updated locally');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Save Profile Form
+            const profileForm = document.getElementById('profile-form');
+            profileForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('btn-save-profile');
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+                
+                const updatedName = document.getElementById('form-name').value;
+                const updatedEmail = document.getElementById('form-email').value;
+                
+                const meta = {
+                    phone: document.getElementById('form-phone').value,
+                    country: document.getElementById('form-country').value,
+                    emergencyName: document.getElementById('form-emergency-name').value,
+                    emergencyPhone: document.getElementById('form-emergency-phone').value
+                };
+
+                try {
+                    const res = await fetch(`${API_BASE}/user/${userId}`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name: updatedName, email: updatedEmail, ...meta })
+                    });
+
+                    if (res.ok) {
+                        localStorage.setItem('currentUserName', updatedName);
+                        localStorage.setItem('currentUserEmail', updatedEmail);
+                        localStorage.setItem(`user_meta_${userId}`, JSON.stringify(meta));
+                        
+                        document.getElementById('profile-display-name').textContent = updatedName;
+                        document.getElementById('profile-display-email').textContent = updatedEmail;
+                        
+                        showAlert('Profile updated successfully');
+                    } else {
+                        showAlert('Failed to update profile', 'error');
+                    }
+                } catch (err) {
+                    showAlert('Server connection error', 'error');
+                } finally {
+                    btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Profile';
+                }
+            });
+
+            // Logout
+            document.getElementById('btn-logout').addEventListener('click', () => {
+                if (confirm('Are you sure you want to logout?')) {
+                    localStorage.clear();
+                    window.location.href = 'login.html';
+                }
+            });
+
+            // Delete Account
+            document.getElementById('btn-delete-account').addEventListener('click', async () => {
+                if (confirm('CAUTION: This will permanently delete your account and all safety history. Are you absolutely sure?')) {
+                    try {
+                        const res = await fetch(`${API_BASE}/user/${userId}`, { method: 'DELETE' });
+                        if (res.ok) {
+                            localStorage.clear();
+                            alert('Your account has been deleted.');
+                            window.location.href = 'login.html';
+                        } else {
+                            showAlert('Failed to delete account', 'error');
+                        }
+                    } catch (err) {
+                        showAlert('Server connection error', 'error');
+                    }
+                }
+            });
+
+            // Load Wishlist (Mock)
+            const wishlistContainer = document.getElementById('wishlist-container');
+            const savedItems = JSON.parse(localStorage.getItem('wishlist')) || [];
+            if (savedItems.length > 0) {
+                wishlistContainer.innerHTML = '';
+                savedItems.forEach(item => {
+                    const el = document.createElement('div');
+                    el.className = 'wishlist-item';
+                    el.innerHTML = `
+                        <img src="${item.image}" class="wishlist-thumb">
+                        <div class="wishlist-info">
+                            <h4>${item.name}</h4>
+                            <p><i class="fa-solid fa-location-dot"></i> ${item.location || item.category}</p>
+                        </div>
+                    `;
+                    wishlistContainer.appendChild(el);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ShieldRoute</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-shield-halved gold-text"></i>
+                <h2>ShieldRoute</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Home</a>
+                <a href="dashboard.html" class="nav-link active"><i class="fa-solid fa-user-shield"></i> Tourist Dashboard</a>
+                <a href="hotels.html" class="nav-link"><i class="fa-solid fa-hotel"></i> Hotels</a>
+                <a href="food.html" class="nav-link"><i class="fa-solid fa-utensils"></i> Food</a>
+                <a href="destinations.html" class="nav-link"><i class="fa-solid fa-map-location-dot"></i> Destinations</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="menu-toggle" id="menu-toggle">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+                <div class="topbar-title">Smart Tourist Safety Monitoring</div>
+                <div class="user-profile">
+                    <span id="current-user-display">Tourist Dashboard</span>
+                    <i class="fa-solid fa-circle-user"></i>
+                </div>
+            </header>
+
+            <div class="page-container">
+                <div id="alert-container"></div>
+                
+                <section class="page active">
+                    <h2 class="page-title">Tourist Dashboard</h2>
+                    <div class="dashboard-grid">
+                        <div class="glass-card status-panel">
+                            <h3>Safety Status</h3>
+                            <div class="safety-score-container">
+                                <div class="progress-circle" id="safety-progress">
+                                    <span id="safety-score">100%</span>
+                                </div>
+                            </div>
+                            <p class="status-text" id="tourist-status-text">Status: Safe</p>
+                        </div>
+                        <div class="glass-card actions-panel">
+                            <h3>Quick Actions</h3>
+                            <div class="action-buttons">
+                                <div class="location-update">
+                                    <input type="text" id="loc-input" placeholder="Location (e.g. Park, Alley)">
+                                    <button id="btn-update-loc" class="btn btn-secondary"><i class="fa-solid fa-location-arrow"></i> Update Location</button>
+                                </div>
+                                <button id="btn-panic" class="btn btn-danger panic-btn"><i class="fa-solid fa-triangle-exclamation"></i> SOS PANIC BUTTON</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Dashboard merged below to keep it simple -->
+                    <br><br>
+                    <h2 class="page-title">System Administration</h2>
+                    <div class="glass-card table-container">
+                        <div class="table-header">
+                            <h3>Registered Tourists Overview</h3>
+                            <button id="btn-refresh-admin" class="btn btn-secondary"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+                        </div>
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Location Code</th>
+                                    <th>Safety Score</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-table-body">
+                                <tr><td colspan="5" class="text-center">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
